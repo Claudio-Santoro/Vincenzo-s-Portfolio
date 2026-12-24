@@ -1,0 +1,22 @@
+{
+  "oversize": {
+    "colloX": 0.37, "colloY": 1.33, "colloDavanti": 1.04, "colloDietro": 1.25, "costina": 0.115,
+    "spallaC": [0.72, 1.26], "spalla": [1.1, 1.08],
+    "manicaC": [1.37, 0.92], "manicaFuori": [1.75, -0.13], "manicaOrloC": [1.55, -0.28], "manicaDentro": [1.29, -0.34],
+    "ascellaC": [1.15, 0.05], "ascella": [1.08, 0.13], "giroC": [1.02, 0.66],
+    "fiancoC": [1.06, -0.7], "orlo": [1.08, -1.72], "orloC": [0.54, -1.79], "orloCentro": -1.79,
+    "profondita": 0.47, "pieghe": { "ascella": 0.014, "caduta": 0.05, "onde": 4.6, "grinze": 0.011 },
+    "inquadra": { "x": 1.83, "alto": 1.44, "basso": -1.84 },
+    "scritta": { "x": 0.5, "y": 0.56 }, "stampa": { "largo": 1.5, "alto": 1.45, "cima": 0.9 }
+  },
+  "cropped": {
+    "colloX": 0.36, "colloY": 1.33, "colloDavanti": 1.05, "colloDietro": 1.25, "costina": 0.095,
+    "spallaC": [0.65, 1.25], "spalla": [0.91, 1.12],
+    "manicaC": [1.14, 1.0], "manicaFuori": [1.5, 0.36], "manicaOrloC": [1.33, 0.21], "manicaDentro": [1.12, 0.13],
+    "ascellaC": [0.98, 0.38], "ascella": [0.9, 0.44], "giroC": [0.83, 0.78],
+    "fiancoC": [0.87, -0.1], "orlo": [0.9, -0.68], "orloC": [0.45, -0.74], "orloCentro": -0.74,
+    "profondita": 0.46, "pieghe": { "ascella": 0.015, "caduta": 0.036, "onde": 5.4, "grinze": 0.012 },
+    "inquadra": { "x": 1.72, "alto": 1.44, "basso": -0.9 },
+    "scritta": { "x": 0.42, "y": 0.64 }, "stampa": { "largo": 1.24, "alto": 1.25, "cima": 0.88 }
+  }
+}
