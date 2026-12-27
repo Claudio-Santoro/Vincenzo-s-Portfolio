@@ -9,7 +9,7 @@ export function Fondo() {
         {contatti.email}
       </a>
       <div className="mt-14 flex flex-wrap gap-x-8 gap-y-1">
-        {[["/provino/", "Provino"], ["/stampe/", "Stampe"], ["/magliette/", "Magliette"], ["/#chi-sono", "Chi sono"], ["/ordine/", "Ordine"]].map(([h, n]) => (
+        {[["/sfoglia/", "Sfoglia"], ["/stampe/", "Stampe"], ["/magliette/", "Magliette"], ["/#chi-sono", "Chi sono"], ["/ordine/", "Ordine"]].map(([h, n]) => (
           <Link key={h} href={h} className="inline-flex min-h-12 items-center rimando">{n}</Link>
         ))}
         {contatti.instagram && <a href={contatti.instagram} className="inline-flex min-h-12 items-center rimando">Instagram</a>}

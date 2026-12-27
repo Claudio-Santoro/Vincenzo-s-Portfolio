@@ -82,10 +82,10 @@
 .striscia { display: flex; width: max-content; will-change: transform; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
 .striscia a { -webkit-user-drag: none; }
 
-.provino { container-type: inline-size; }
-.provino > ol { --colonne: 2; --u: calc(100cqw / var(--colonne) / 38); display: grid; grid-template-columns: repeat(var(--colonne), 1fr); row-gap: calc(var(--u) * 2.2); }
-@media (min-width: 700px) { .provino > ol { --colonne: 3; } }
-@media (min-width: 1000px) { .provino > ol { --colonne: 6; } }
+.foglio { container-type: inline-size; }
+.foglio > ol { --colonne: 2; --u: calc(100cqw / var(--colonne) / 38); display: grid; grid-template-columns: repeat(var(--colonne), 1fr); row-gap: calc(var(--u) * 2.2); }
+@media (min-width: 700px) { .foglio > ol { --colonne: 3; } }
+@media (min-width: 1000px) { .foglio > ol { --colonne: 4; } }
 
 /* ---------- Tavolo luminoso ---------- */
 .tavolo { position: relative; background: radial-gradient(75% 60% at 50% 50%, #fcfefe 0%, var(--color-luce) 100%); }

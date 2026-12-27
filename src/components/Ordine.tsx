@@ -24,7 +24,7 @@ export function Ordine() {
     return (
       <div className="pagina pb-28">
         <p className="mb-6 max-w-[40ch] text-xl">Qui non c&apos;è ancora niente. Scegli una foto e falla diventare una stampa o una maglietta.</p>
-        <div className="flex flex-wrap gap-3"><Link href="/provino/" className="tasto">Apri il provino</Link></div>
+        <div className="flex flex-wrap gap-3"><Link href="/sfoglia/" className="tasto">Sfoglia le foto</Link></div>
         <div className="mt-6">{avviso}</div>
       </div>
     );

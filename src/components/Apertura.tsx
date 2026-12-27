@@ -14,7 +14,7 @@ export function Apertura() {
         <h1 className="text-[29vw] leading-[0.8] uppercase sm:text-[15.35vw] sm:whitespace-nowrap">Vincenzo Santoro</h1>
         <div className="mt-[1.8svh] flex flex-wrap items-center justify-between gap-x-10 gap-y-3" data-senza-lente>
           <p className="max-w-[44ch] text-lg leading-snug sm:text-xl">Fotografo su pellicola, in Sicilia. Alcune foto puoi averle in stampa o su una maglietta.</p>
-          <Link href="/provino/" className="tasto max-sm:w-full">Apri il provino</Link>
+          <Link href="/sfoglia/" className="tasto max-sm:w-full">Sfoglia le foto</Link>
         </div>
       </div>
       <Striscia foto={sotto} verso={1} larghezza={380} nome="nastro-b" />

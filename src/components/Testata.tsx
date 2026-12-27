@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useNegozio } from "@/lib/negozio";
 
 const voci = [
-  { href: "/provino/", nome: "Provino" },
+  { href: "/sfoglia/", nome: "Sfoglia" },
   { href: "/stampe/", nome: "Stampe" },
   { href: "/magliette/", nome: "Magliette" },
 ];

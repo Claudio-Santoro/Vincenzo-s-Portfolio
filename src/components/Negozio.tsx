@@ -1,11 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useInView } from "motion/react";
+import { useRef, useState } from "react";
 import { Parete } from "./ConfigStampa";
 import { Lati, Maglietta3D } from "./Maglietta3D";
 
 export function Negozio() {
   const [lato, setLato] = useState<0 | 1>(0);
+  // La stampa parte appesa alla parete e, quando la guardi, viene avanti.
+  const parete = useRef<HTMLDivElement>(null);
+  const vista = useInView(parete, { once: true, amount: 0.75 });
   return (
     <section aria-labelledby="negozio" className="pagina py-20 sm:py-28">
       <h2 id="negozio" className="titolo">Portala a casa,<br />o addosso</h2>
@@ -20,8 +24,8 @@ export function Negozio() {
             <Link href="/magliette/" className="tasto max-sm:w-full">Componi la maglietta</Link>
           </div>
         </div>
-        <div>
-          <Parete codice="sant-agata" formato="60x40" cornice="nera" carta="opaca" className="h-[min(70svh,38rem)]" />
+        <div ref={parete}>
+          <Parete vicino={vista} codice="sant-agata" formato="60x40" cornice="nera" carta="opaca" className="h-[min(70svh,38rem)]" />
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-[30ch] text-xl leading-snug">Stampe fino a 60 × 40 cm, con o senza cornice.</p>
             <Link href="/stampe/" className="tasto max-sm:w-full">Scegli la stampa</Link>

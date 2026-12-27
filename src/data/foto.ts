@@ -21,7 +21,7 @@ export type Foto = {
 type Voce = Omit<Foto, "w" | "h" | "mini">;
 
 // I titoli sono provvisori: descrivono solo quello che si vede.
-// L'ordine qui è l'ordine sul provino: 36 pose, sei per striscia.
+// L'ordine qui è l'ordine sul provino: 36 pose.
 const voci: Voce[] = [
   { codice: "sant-agata", slug: "sant-agata-dall-alto", titolo: "Sant'Agata dall'alto", alt: "Decine di devoti in sacco bianco visti dall'alto, ai due lati di una strada in pietra lavica quasi vuota", luogo: "Catania", serie: "altrove", vendita: true, file: "imgsantagata1.jpg" },
   { codice: "518", slug: "garofani", titolo: "I garofani", alt: "Un devoto vestito di bianco porge garofani dall'alto del fercolo a decine di mani tese", luogo: "Catania", serie: "altrove", file: "img518.jpg" },
