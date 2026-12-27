@@ -6,6 +6,7 @@ import { colori, euro, FRASE_MAX, frasi, modelli, posizioni, taglie } from "@/da
 import { esiste, fotoInVendita, trova } from "@/data/foto";
 import { aggiungi, type Stile } from "@/lib/negozio";
 import type { Modello, Posizione } from "@/lib/scena-maglietta";
+import { atterra } from "@/lib/viaggio";
 import { Lati, Maglietta3D } from "./Maglietta3D";
 import { Prezzo, Scelta, SceltaFoto } from "./Scelte";
 
@@ -44,10 +45,10 @@ export function ConfigMaglietta() {
   }
 
   return (
-    <form onSubmit={invia} noValidate className="pagina grid gap-x-12 gap-y-8 pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(24rem,1fr)]">
-      <div className="lg:sticky lg:top-4 lg:self-start">
+    <form onSubmit={invia} noValidate className="pagina flex flex-col gap-x-12 lg:grid gap-y-5 pb-28 sm:pb-20 lg:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(24rem,1fr)]">
+      <div className="sticky top-0 z-10 max-lg:-mx-[var(--lato)] max-lg:bg-luce max-lg:px-[var(--lato)] max-lg:pb-2 lg:top-4 lg:self-start [@media(max-height:500px)]:max-lg:static">
         <div className="relative">
-          <Maglietta3D modello={modello} posizione={posizione} vicino={vicino} foto={foto} frase={testo} stile={stile} colore={colore} lato={lato} suLato={setLato} className="h-[min(56svh,30rem)] lg:h-[calc(100svh-13.5rem)]" />
+          <Maglietta3D modello={modello} posizione={posizione} vicino={vicino} foto={foto} frase={testo} stile={stile} colore={colore} lato={lato} suLato={setLato} suPronta={(r) => atterra(foto, r)} className="h-[42svh] min-h-64 lg:h-[calc(100svh-13.5rem)]" />
           <div className="absolute inset-x-0 bottom-2 flex justify-center gap-2">
             <Lati lato={lato} suLato={setLato} />
             <button type="button" aria-pressed={vicino} onClick={() => setVicino(!vicino)} className={`min-h-11 rounded-[5px] px-4 font-semibold shadow-[0_0_0_1.5px_#8c9592] transition-colors ${vicino ? "bg-inchiostro text-white" : "bg-white hover:text-matita"}`}>Avvicina</button>
@@ -95,9 +96,12 @@ export function Conferma({ prezzo, fatto, etichetta }: { prezzo: string | null; 
     <div className="border-t-2 border-inchiostro pt-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Prezzo valore={prezzo} />
-        <button type="submit" className="tasto max-sm:w-full">{etichetta}</button>
+        {/* Sul telefono sta sempre sopra il menu, a portata di pollice. */}
+        <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(3rem+env(safe-area-inset-bottom))] max-sm:z-20 max-sm:bg-luce max-sm:px-[var(--lato)] max-sm:py-2 max-sm:shadow-[0_-1px_0_#c3cbc8]">
+          <button type="submit" className="tasto max-sm:w-full">{fatto ? "Aggiungine un'altra" : etichetta}</button>
+          <p role="status" className={fatto ? "max-sm:text-center sm:mt-1" : ""}>{fatto && <>Aggiunta all&apos;ordine. <Link href="/ordine/" className="inline-flex min-h-11 items-center font-semibold rimando">Vai all&apos;ordine</Link></>}</p>
+        </div>
       </div>
-      <p role="status" className="mt-3 min-h-7">{fatto && <>Aggiunta all&apos;ordine. <Link href="/ordine/" className="font-semibold rimando">Vai all&apos;ordine</Link></>}</p>
     </div>
   );
 }

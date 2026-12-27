@@ -14,6 +14,7 @@ export const useVisore = () => use(Contesto);
 
 type Aperto = { lista: string[]; i: number; indirizzo: string };
 const STACCO = 28;
+const INGRANDITA = 2.8;
 
 function riquadro(codice: string, w: number, h: number) {
   const f = trova(codice);
@@ -48,6 +49,11 @@ export function Visore({ children }: { children: React.ReactNode }) {
   const scala = useMotionValue(1);
   const buio = useMotionValue(0);
   const fondo = useTransform(buio, (v) => `rgb(10 11 11 / ${v})`);
+  // Ingrandimento: quanto è grande la foto e di quanto è spostata.
+  const z = useMotionValue(1);
+  const zx = useMotionValue(0);
+  const zy = useMotionValue(0);
+  const [grande, setGrande] = useState(false);
   const comandi = useTransform(buio, [0.75, 1], [0, 1]);
 
   const apri = useCallback<Apri>((codice, lista, da) => {
@@ -92,9 +98,34 @@ export function Visore({ children }: { children: React.ReactNode }) {
     ritorno.current?.focus({ preventScroll: true });
   }, []);
 
+  /** Tiene la foto ingrandita dentro lo schermo: niente bordi vuoti se può riempirlo. */
+  function limita(k: number, px: number, py: number) {
+    const r = riquadro(aperto!.lista[aperto!.i], innerWidth, innerHeight), cy = r.y + r.h / 2;
+    const mx = Math.max(0, (r.w * k - innerWidth) / 2), my = (r.h * k - innerHeight) / 2;
+    return { x: Math.max(-mx, Math.min(mx, px)), y: my > 0 ? Math.max(innerHeight / 2 - cy - my, Math.min(innerHeight / 2 - cy + my, py)) : k > 1 ? innerHeight / 2 - cy : 0 };
+  }
+  const zooma = useCallback((k: number, dove: { x: number; y: number }, v = { x: 0, y: 0 }) => {
+    setGrande(k > 1);
+    if (fermo) return [[z, k], [zx, dove.x], [zy, dove.y]].forEach(([m, a]) => (m as typeof z).jump(a as number));
+    const m = { type: "spring", bounce: 0, duration: 0.42 } as const;
+    animate(z, k, m);
+    animate(zx, dove.x, { ...m, velocity: v.x });
+    animate(zy, dove.y, { ...m, velocity: v.y });
+  }, [fermo, z, zx, zy]);
+  /** Dove va spostata la foto perché il punto sotto il dito resti fermo mentre cambia misura. */
+  function ancora(k: number, px: number, py: number, da = { k: z.get(), x: zx.get(), y: zy.get() }) {
+    const r = riquadro(aperto!.lista[aperto!.i], innerWidth, innerHeight), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    return limita(k, px - cx - ((px - cx - da.x) / da.k) * k, py - cy - ((py - cy - da.y) / da.k) * k);
+  }
+  function alterna(px = innerWidth / 2, py = innerHeight / 2) {
+    if (grande) zooma(1, { x: 0, y: 0 });
+    else zooma(INGRANDITA, ancora(INGRANDITA, px, py));
+  }
+
   /** Anima il ritorno nel fotogramma. L'indirizzo è già stato ripristinato. */
   const rientra = useCallback((codice: string, v = { x: 0, y: 0 }) => {
     chiusura.current = true;
+    zooma(1, { x: 0, y: 0 });
     const b = fermo ? null : miniatura(codice);
     const r = riquadro(codice, innerWidth, innerHeight);
     if (b) {
@@ -104,7 +135,7 @@ export function Visore({ children }: { children: React.ReactNode }) {
       animate(scala, b.width / r.w, m);
     } else if (!fermo) animate(scala, 0.92, { duration: 0.2 });
     animate(buio, 0, { duration: b ? 0.38 : 0.2 }).then(fine);
-  }, [buio, fermo, fine, scala, x, y]);
+  }, [buio, fermo, fine, scala, x, y, zooma]);
 
   const chiudi = useCallback((v?: { x: number; y: number }) => {
     if (!aperto || chiusura.current) return;
@@ -135,6 +166,10 @@ export function Visore({ children }: { children: React.ReactNode }) {
       animate(nastro, 0, { ...m, bounce: 0.2, velocity: velocita || -d * 600 });
       return;
     }
+    setGrande(false);
+    z.jump(1);
+    zx.jump(0);
+    zy.jump(0);
     setAperto({ ...aperto, i });
     history.replaceState(null, "", `/foto/${trova(aperto.lista[i]).slug}/`);
     // Le immagini sono posizionate rispetto a quella attuale: compenso il cambio e continuo dal punto in cui si trovavano.
@@ -143,28 +178,59 @@ export function Visore({ children }: { children: React.ReactNode }) {
     else animate(nastro, 0, { ...m, velocity: velocita });
   }
 
-  const gesto = useRef<{ px: number; py: number; asse: "x" | "y" | null; n0: number; x0: number; y0: number; tr: Tracciato } | null>(null);
+  const gesto = useRef<{ px: number; py: number; asse: "x" | "y" | "zoom" | null; n0: number; x0: number; y0: number; tr: Tracciato } | null>(null);
+  // Due dita: distanza e misura di partenza.
+  const dita = useRef(new Map<number, { x: number; y: number }>());
+  const pizzico = useRef<{ d: number; k: number; x: number; y: number; zx: number; zy: number } | null>(null);
+  const tocco = useRef({ t: 0, x: 0, y: 0 });
   function giu(e: React.PointerEvent) {
     if (e.button || (e.target as Element).closest("a,button")) return;
     if (chiusura.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    [z, zx, zy].forEach((v) => v.stop());
+    if (dita.current.size === 2) {
+      const [a, b] = [...dita.current.values()];
+      pizzico.current = { d: Math.hypot(a.x - b.x, a.y - b.y), k: z.get(), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, zx: zx.get(), zy: zy.get() };
+      gesto.current = null;
+      tocco.current.t = 0;
+      [nastro, x, y].forEach((v) => animate(v, 0, { duration: 0.15 }));
+      animate(scala, 1, { duration: 0.15 });
+      animate(buio, 1, { duration: 0.15 });
+      return;
+    }
     [nastro, x, y, scala].forEach((v) => v.stop());
-    gesto.current = { px: e.clientX, py: e.clientY, asse: null, n0: nastro.get(), x0: x.get(), y0: y.get(), tr: new Tracciato() };
+    gesto.current = { px: e.clientX, py: e.clientY, asse: null, n0: nastro.get(), x0: grande ? zx.get() : x.get(), y0: grande ? zy.get() : y.get(), tr: new Tracciato() };
     gesto.current.tr.aggiungi(e);
   }
   function muovi(e: React.PointerEvent) {
+    if (dita.current.has(e.pointerId)) dita.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = pizzico.current;
+    if (p && aperto && dita.current.size === 2) {
+      const [a, b] = [...dita.current.values()];
+      const k = Math.max(0.8, Math.min(5, (p.k * Math.hypot(a.x - b.x, a.y - b.y)) / p.d));
+      const q = ancora(k, p.x, p.y, { k: p.k, x: p.zx, y: p.zy });
+      z.set(k);
+      zx.set(q.x + (a.x + b.x) / 2 - p.x);
+      zy.set(q.y + (a.y + b.y) / 2 - p.y);
+      return;
+    }
     const g = gesto.current;
     if (!g || !aperto) return;
     g.tr.aggiungi(e);
     const dx = e.clientX - g.px, dy = e.clientY - g.py;
     if (!g.asse) {
       if (Math.hypot(dx, dy) < 9) return;
-      g.asse = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      g.asse = grande ? "zoom" : Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       g.px = e.clientX;
       g.py = e.clientY;
       return;
     }
-    if (g.asse === "x") {
+    if (g.asse === "zoom") {
+      const q = limita(z.get(), g.x0 + dx, g.y0 + dy);
+      zx.set(q.x + gomma(g.x0 + dx - q.x, innerWidth));
+      zy.set(q.y + gomma(g.y0 + dy - q.y, innerHeight));
+    } else if (g.asse === "x") {
       const n = g.n0 + dx;
       const bordo = (n > 0 && aperto.i === 0) || (n < 0 && aperto.i === aperto.lista.length - 1);
       nastro.set(bordo ? gomma(n, innerWidth) : n);
@@ -176,11 +242,26 @@ export function Visore({ children }: { children: React.ReactNode }) {
       buio.set(1 - t * 0.9);
     }
   }
-  function su() {
+  function su(e: React.PointerEvent) {
+    dita.current.delete(e.pointerId);
+    if (pizzico.current) {
+      if (dita.current.size) return;
+      pizzico.current = null;
+      const k = z.get();
+      return zooma(k < 1.2 ? 1 : k, k < 1.2 ? { x: 0, y: 0 } : limita(k, zx.get(), zy.get()));
+    }
     const g = gesto.current;
     gesto.current = null;
     if (!g || !aperto) return;
+    if (!g.asse && e.type === "pointerup") {
+      const p = tocco.current, ora = performance.now();
+      const doppio = ora - p.t < 320 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 40;
+      tocco.current = { t: doppio ? 0 : ora, x: e.clientX, y: e.clientY };
+      if (doppio) return alterna(e.clientX, e.clientY);
+    }
     const v = g.tr.velocita();
+    if (g.asse === "zoom") return zooma(z.get(), limita(z.get(), zx.get() + proietta(v.x, 0.995), zy.get() + proietta(v.y, 0.995)), v);
+    if (grande) return;
     if (g.asse === "x") {
       const arrivo = nastro.get() + proietta(v.x, 0.997);
       if (arrivo < -innerWidth * 0.4) return vai(1, v.x);
@@ -214,21 +295,24 @@ export function Visore({ children }: { children: React.ReactNode }) {
                 const v = trova(codice);
                 return (
                   <motion.div
-                    key={codice} className="absolute" aria-hidden={d !== 0}
+                    key={codice} className="absolute" aria-hidden={d !== 0} data-attuale={d === 0 ? "" : undefined}
                     style={{ width: r.w, height: r.h, left: r.x + d * (vista.w + STACCO), top: r.y, ...(d === 0 ? { x, y, scale: scala } : { opacity: comandi }) }}
                   >
-                    <Immagine codice={codice} alt={d === 0 ? v.alt : ""} sizes={`${Math.round(r.w)}px`} subito className="block h-full w-full" />
-                    {cerchiate.includes(codice) && <Cerchio seme={aperto.lista.indexOf(codice)} disegna />}
+                    <motion.div className="h-full w-full" style={d === 0 ? { x: zx, y: zy, scale: z } : undefined}>
+                      <Immagine codice={codice} alt={d === 0 ? v.alt : ""} sizes={`${Math.round(r.w * (d === 0 && grande ? INGRANDITA : 1))}px`} subito className="block h-full w-full" />
+                      {cerchiate.includes(codice) && <Cerchio seme={aperto.lista.indexOf(codice)} disegna />}
+                    </motion.div>
                   </motion.div>
                 );
               })}
             </motion.div>
             <motion.div className="pointer-events-none absolute inset-0 flex flex-col justify-between *:pointer-events-auto" style={{ opacity: comandi }}>
-              <div className="flex h-16 items-center justify-between pr-1 pl-[var(--lato)] sm:pr-[calc(var(--lato)-0.75rem)]">
+              <div className="flex h-16 items-center bg-gradient-to-b from-black/60 to-transparent justify-between pr-1 pl-[var(--lato)] sm:pr-[calc(var(--lato)-0.75rem)]">
                 <p className="tabular-nums">{aperto.i + 1} di {aperto.lista.length}</p>
+                <button type="button" className="ml-auto min-h-12 px-3 font-semibold rimando" onClick={() => alterna()}>{grande ? "Riduci" : "Ingrandisci"}</button>
                 <button type="button" autoFocus className="min-h-12 px-3 font-semibold rimando" onClick={() => chiudi()}>Chiudi</button>
               </div>
-              <div className="pagina flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <div inert={grande} className={`pagina flex flex-wrap items-center justify-between gap-x-8 gap-y-3 transition-opacity ${grande ? "opacity-0" : ""} pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
                 <h2 className="text-4xl sm:text-5xl" aria-live="polite">{f.titolo}{f.luogo && <span className="ml-3 font-sans text-lg font-normal tracking-normal opacity-75">{f.luogo}</span>}</h2>
                 <div className="flex flex-wrap items-center gap-2.5 max-sm:w-full">
                   <Azioni foto={f} prima={() => { document.documentElement.style.overflow = ""; history.replaceState(null, "", aperto.indirizzo); dialogo.current?.close(); setAperto(null); }} />

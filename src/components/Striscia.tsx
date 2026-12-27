@@ -5,7 +5,7 @@ import { proietta, Tracciato, useMenoMovimento } from "@/lib/movimento";
 import { Copia, Posa } from "./Posa";
 
 /** Una striscia di pellicola senza fine: si tira, si lancia, e scorre un po' con la pagina. */
-export function Striscia({ foto, verso, larghezza, nome }: { foto: Foto[]; verso: 1 | -1; larghezza: number; nome: string }) {
+export function Striscia({ foto, verso, larghezza, stretta, nome }: { foto: Foto[]; verso: 1 | -1; larghezza: number; stretta: number; nome: string }) {
   const copia = use(Copia);
   const ref = useRef<HTMLDivElement>(null);
   const fermo = useMenoMovimento();
@@ -14,7 +14,7 @@ export function Striscia({ foto, verso, larghezza, nome }: { foto: Foto[]; verso
   useEffect(() => {
     if (copia) return;
     const el = ref.current!;
-    // La posizione è una variabile sul tavolo: la striscia vera e quella nella lente si muovono insieme.
+    // La posizione è una variabile sul tavolo, così regge anche una copia dentro la lente.
     const radice = el.closest<HTMLElement>(".tavolo")!;
     let x = 0, v = 0, raf = 0, prima = 0, presa: { x: number; px: number; id: number; mossa: boolean } | null = null, ultimoY = scrollY, meta: number | null = null;
     const giro = () => el.scrollWidth / 2;
@@ -127,7 +127,7 @@ export function Striscia({ foto, verso, larghezza, nome }: { foto: Foto[]; verso
   return (
     <div className={verso > 0 ? "entra-sx" : "entra-dx"}>
       <div ref={ref} className="striscia" style={{ transform: `translate3d(var(--${nome}, 0px), 0, 0)` }}>
-        {[0, 1].map((k) => foto.map((f, i) => <Posa key={`${id}${k}${f.codice}`} foto={f} lista={foto} larghezza={larghezza} doppia={k === 1} subito={k === 0 && i < 4} />))}
+        {[0, 1].map((k) => foto.map((f, i) => <Posa key={`${id}${k}${f.codice}`} foto={f} lista={foto} larghezza={larghezza} stretta={stretta} doppia={k === 1} subito={k === 0 && i < 4} />))}
       </div>
     </div>
   );

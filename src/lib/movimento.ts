@@ -13,6 +13,7 @@ function useMedia(query: string) {
   );
 }
 export const useMenoMovimento = () => useMedia("(prefers-reduced-motion: reduce)");
+export const useStretto = () => useMedia("(max-width: 639px)");
 
 /** Dove si fermerebbe un oggetto lanciato a questa velocità (px/s). */
 export const proietta = (v: number, attrito = 0.998) => ((v / 1000) * attrito) / (1 - attrito);

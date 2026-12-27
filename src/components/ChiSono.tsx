@@ -1,5 +1,13 @@
 import { Immagine } from "./Immagine";
 
+const RITRATTI = [
+  { codice: "io-224", alt: "Vincenzo inquadra con una piccola macchina a pellicola tenuta in verticale" },
+  { codice: "io-245", alt: "Vincenzo si fotografa in uno specchio di una bancarella, accanto a un uomo in canottiera" },
+  { codice: "io-3869", alt: "Vincenzo con la macchina fotografica riflesso nello specchio di un supermercato" },
+  { codice: "io-3870", alt: "Vincenzo inquadra il proprio riflesso accanto al banco frigo" },
+  { codice: "io-214", alt: "Vincenzo fa la linguaccia tra la folla" },
+];
+
 export function ChiSono() {
   return (
     <section id="chi-sono" aria-labelledby="chi-sono-titolo" className="scroll-mt-4 bg-pellicola text-luce">
@@ -12,16 +20,12 @@ export function ChiSono() {
             <p>Sono Vincenzo Santoro. Fotografo la gente per strada, alle feste e nei mercati, quasi sempre su pellicola.</p>
             <p>Polvere e graffi sulle scansioni sono quelli del negativo.</p>
           </div>
-          <Immagine codice="io-224" alt="Vincenzo inquadra con una piccola macchina a pellicola tenuta in verticale" sizes="(min-width: 1024px) 48vw, 100vw" className="h-auto w-full" />
+          <Immagine {...RITRATTI[0]} sizes="48vw" className="hidden h-auto w-full lg:block" />
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-[1.58fr_0.667fr_0.667fr_1.58fr]">
-          {[
-            ["io-245", "Vincenzo si fotografa in uno specchio di una bancarella, accanto a un uomo in canottiera"],
-            ["io-3869", "Vincenzo con la macchina fotografica riflesso nello specchio di un supermercato"],
-            ["io-3870", "Vincenzo inquadra il proprio riflesso accanto al banco frigo"],
-            ["io-214", "Vincenzo fa la linguaccia tra la folla"],
-          ].map(([c, alt]) => (
-            <Immagine key={c} codice={c} alt={alt} sizes="(min-width: 1024px) 35vw, 50vw" className={`h-auto w-full ${c === "io-245" || c === "io-214" ? "max-lg:col-span-2" : ""}`} />
+        {/* Sul telefono i ritratti si scorrono di lato, su computer stanno in fila. */}
+        <div className="mt-8 flex snap-x gap-2.5 overflow-x-auto max-lg:-mx-[var(--lato)] max-lg:scroll-px-[var(--lato)] max-lg:px-[var(--lato)] max-lg:pb-3 lg:mt-6 lg:grid lg:grid-cols-[1.58fr_0.667fr_0.667fr_1.58fr] lg:gap-6" tabIndex={0} role="group" aria-label="Altri ritratti di Vincenzo">
+          {RITRATTI.map((r, i) => (
+            <Immagine key={r.codice} {...r} sizes="(min-width: 1024px) 35vw, 90vw" className={`h-[38svh] max-h-[22rem] w-auto max-w-none snap-start lg:h-auto lg:max-h-none lg:w-full ${i ? "" : "lg:hidden"}`} />
           ))}
         </div>
       </div>

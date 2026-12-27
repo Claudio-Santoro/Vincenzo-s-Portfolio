@@ -244,6 +244,7 @@ export async function creaScena(canvas: HTMLCanvasElement, fermo: boolean) {
   let modello: Modello | null = null;
   let posizione: Posizione = "destra";
   let vicino = false;
+  let proporzione = 1.5;
   // Inquadratura: centro e distanza, con la loro destinazione.
   const occhio = { x: 0, y: 0, z: 9 };
   const mira = { x: 0, y: 0, z: 9 };
@@ -387,6 +388,7 @@ export async function creaScena(canvas: HTMLCanvasElement, fermo: boolean) {
     mat.costina.color.set(a.tinta).multiplyScalar(0.97);
     mat.risvolti.color.set(a.tinta).multiplyScalar(0.94);
     const primaVolta = modello === null;
+    if (img) proporzione = img.naturalWidth / img.naturalHeight;
     for (const k of Object.keys(pezzi) as (keyof Forma)[]) pezzi[k].geometry = forma[k];
     capo.visible = true;
     modello = a.modello;
@@ -401,11 +403,19 @@ export async function creaScena(canvas: HTMLCanvasElement, fermo: boolean) {
       const base = Math.round(giro / Math.PI);
       const n = latoDi(giro) === lato ? base : base + (vel < 0 ? -1 : 1);
       meta = n * Math.PI;
-      if (fermo) {
+      if (fermo || !capo.visible) {
         giro = meta;
         vel = 0;
       }
       inquadra();
+    },
+    /** Dove si trova sullo schermo la foto stampata sul retro. */
+    riquadroFoto() {
+      const s = cartamodelli[modello ?? "oversize"].stampa, w = Math.min(s.largo, s.alto * proporzione), h = w / proporzione, b = canvas.getBoundingClientRect();
+      cam.position.set(mira.x, mira.y, mira.z);
+      cam.updateMatrixWorld();
+      const [a, z] = [[-w / 2, s.cima], [w / 2, s.cima - h]].map(([x, y]) => new THREE.Vector3(x, y, 0.45).project(cam));
+      return new DOMRect(b.left + ((a.x + 1) / 2) * b.width, b.top + ((1 - a.y) / 2) * b.height, ((z.x - a.x) / 2) * b.width, ((a.y - z.y) / 2) * b.height);
     },
     avvicina(v: boolean) {
       vicino = v;

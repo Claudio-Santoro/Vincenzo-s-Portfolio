@@ -29,7 +29,7 @@ function leggiCR2(b) {
 }
 
 // Filigrana impressa nei pixel, in basso a destra. `largo` e `margine` sono frazioni del lato lungo della foto.
-const FILIGRANA = { file: "scripts/filigrana.png", largo: 0.3, margine: 0.03, forza: 0.5 };
+const FILIGRANA = { file: "scripts/filigrana.png", largo: 0.2, margine: 0.025, forza: 0.5 };
 async function filigrana(b) {
   const { width: w, height: h } = await sharp(b).metadata();
   const lungo = Math.max(w, h), L = Math.round(lungo * FILIGRANA.largo), margine = Math.round(lungo * FILIGRANA.margine), aria = Math.ceil(L * 0.03);

@@ -34,7 +34,7 @@ export function Sfoglia() {
         <div className="foglio">
           <ol>
             {foto.map((f, i) => (
-              <li key={f.codice}><Posa foto={f} lista={accese.includes(f) ? accese : foto} spenta={!accese.includes(f)} larghezza={340} subito={i < 6} /></li>
+              <li key={f.codice}><Posa foto={f} lista={accese.includes(f) ? accese : foto} spenta={!accese.includes(f)} larghezza={340} stretta={48} subito={i < 6} /></li>
             ))}
           </ol>
         </div>

@@ -7,15 +7,16 @@ import type { Stile } from "@/lib/negozio";
 import type { Modello, Posizione, Scena } from "@/lib/scena-maglietta";
 
 export type Capo = { modello: Modello; posizione: Posizione; foto: string; frase: string; stile: Stile; colore: string };
-type Props = Capo & { lato: 0 | 1; suLato: (l: 0 | 1) => void; className?: string; /** Un giro di presentazione quando compare. */ saluta?: boolean; vicino?: boolean };
+type Props = Capo & { lato: 0 | 1; suLato: (l: 0 | 1) => void; className?: string; /** Quando compare si gira un momento sul davanti e torna alla foto. */ saluta?: boolean; vicino?: boolean; /** Alla prima apparizione, con il punto dello schermo in cui sta la foto. */ suPronta?: (foto: DOMRect) => void };
 
-export function Maglietta3D({ modello, posizione, vicino = false, foto, frase, stile, colore, lato, suLato, className = "", saluta }: Props) {
+export function Maglietta3D({ modello, posizione, vicino = false, foto, frase, stile, colore, lato, suLato, className = "", saluta, suPronta }: Props) {
   const tela = useRef<HTMLCanvasElement>(null);
   const scena = useRef<Scena | null>(null);
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa");
   const fermo = useMenoMovimento();
   const c = colori.find((x) => x.id === colore) ?? colori[0];
   const latoIniziale = useRef(lato);
+  const annuncio = useRef(suPronta);
 
   // three.js si carica solo quando la maglietta sta per entrare nello schermo.
   useEffect(() => {
@@ -47,7 +48,10 @@ export function Maglietta3D({ modello, posizione, vicino = false, foto, frase, s
 
   useEffect(() => {
     if (stato !== "pronta") return;
-    const t = setTimeout(() => scena.current?.vesti({ modello, posizione, tinta: c.tinta, inchiostro: c.inchiostro, foto: `/foto/${foto}-1800.webp`, frase, stile }).catch(() => setStato("senza")), 60);
+    const t = setTimeout(() => scena.current?.vesti({ modello, posizione, tinta: c.tinta, inchiostro: c.inchiostro, foto: `/foto/${foto}-1800.webp`, frase, stile }).then(() => {
+      if (scena.current) annuncio.current?.(scena.current.riquadroFoto());
+      annuncio.current = undefined;
+    }).catch(() => setStato("senza")), 60);
     return () => clearTimeout(t);
   }, [stato, c, modello, posizione, foto, frase, stile]);
   useEffect(() => {
@@ -64,7 +68,10 @@ export function Maglietta3D({ modello, posizione, vicino = false, foto, frase, s
     const o = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting || salutata.current) return;
       salutata.current = true;
-      t = setTimeout(() => suLato(1), 1100);
+      t = setTimeout(() => {
+        suLato(0);
+        t = setTimeout(() => suLato(1), 1900);
+      }, 900);
     }, { threshold: 0.6 });
     o.observe(tela.current!);
     return () => {

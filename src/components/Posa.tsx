@@ -23,9 +23,9 @@ export function Cerchio({ seme, disegna }: { seme: number; disegna?: boolean }) 
   );
 }
 
-type Props = { foto: Foto; lista?: Foto[]; subito?: boolean; spenta?: boolean; doppia?: boolean; larghezza: number; children?: React.ReactNode };
+type Props = { foto: Foto; lista?: Foto[]; subito?: boolean; spenta?: boolean; doppia?: boolean; /** Larghezza della foto in px su computer. */ larghezza: number; /** La stessa sul telefono, in centesimi dello schermo. */ stretta: number; children?: React.ReactNode };
 
-export function Posa({ foto, lista = tutte, subito, spenta, doppia, larghezza, children }: Props) {
+export function Posa({ foto, lista = tutte, subito, spenta, doppia, larghezza, stretta, children }: Props) {
   const copia = use(Copia);
   const apri = useVisore();
   const { cerchiate } = useNegozio();
@@ -42,9 +42,10 @@ export function Posa({ foto, lista = tutte, subito, spenta, doppia, larghezza, c
   const r = foto.w / foto.h;
   const misure = r > 1.6 ? { width: "calc(var(--u) * 36)", height: `calc(var(--u) * ${36 / r})` } : { height: "calc(var(--u) * 22.5)", width: `calc(var(--u) * ${22.5 * r})` };
   const nascosta = copia || doppia;
+  const lente = copia ? 2.3 : 1;
   const img = (
     <>
-      <Immagine codice={foto.codice} alt={nascosta ? "" : foto.alt} subito={subito && !copia} sizes={`${Math.round(larghezza * (copia ? 2.3 : 1))}px`} />
+      <Immagine codice={foto.codice} alt={nascosta ? "" : foto.alt} subito={subito && !copia} sizes={`(max-width: 999px) ${Math.round(stretta * lente)}vw, ${Math.round(larghezza * lente)}px`} />
       {children}
       {segnata && <Cerchio seme={n} disegna={nuova} />}
     </>

@@ -1,11 +1,12 @@
 "use client";
 import { motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { carte, cornici, euro, formati, formatiPer, prezzoStampa } from "@/data/catalogo";
 import { esiste, trova } from "@/data/foto";
 import { useMenoMovimento } from "@/lib/movimento";
 import { aggiungi } from "@/lib/negozio";
+import { atterra } from "@/lib/viaggio";
 import { Conferma, primaInVendita } from "./ConfigMaglietta";
 import { Immagine } from "./Immagine";
 import { Scelta, SceltaFoto } from "./Scelte";
@@ -42,7 +43,7 @@ export function Parete({ codice, formato, cornice, carta, vicino = false, classN
             animate={{ width: cm(w), height: cm(h) }} transition={fermo ? { duration: 0 } : { type: "spring", bounce: 0.12, duration: 0.55 }}
             style={{ outline: tinta ? `${"calc(var(--cm) * 1.8)"} solid ${tinta}` : undefined, boxShadow: tinta ? "0 0 0 calc(var(--cm) * 1.8) transparent, calc(var(--cm) * 2.4) calc(var(--cm) * 4) calc(var(--cm) * 5) calc(var(--cm) * 1) rgb(20 30 28 / .42)" : "calc(var(--cm) * .5) calc(var(--cm) * .9) calc(var(--cm) * 1.6) rgb(20 30 28 / .35)" }}
           >
-            <span className="relative block" style={{ width: `${((f.w * k) / w) * 100}%`, height: `${((f.h * k) / h) * 100}%` }}>
+            <span data-stampa className="relative block" style={{ width: `${((f.w * k) / w) * 100}%`, height: `${((f.h * k) / h) * 100}%` }}>
               <Immagine codice={codice} alt={`Anteprima della stampa: ${f.titolo}`} sizes="(min-width: 1024px) 720px, 88vw" className="h-full w-full object-cover" />
               {carta === "lucida" && <span className="absolute inset-0" style={{ background: "linear-gradient(115deg, rgb(255 255 255 / .26) 0%, transparent 34%, transparent 62%, rgb(255 255 255 / .12) 100%)" }} />}
             </span>
@@ -72,6 +73,16 @@ export function ConfigStampa() {
   const [cornice, setCornice] = useState("nera");
   const [vicino, setVicino] = useState(true);
   const [fatto, setFatto] = useState(false);
+  const anteprima = useRef<HTMLDivElement>(null);
+  const arrivata = useRef(foto);
+  useEffect(() => {
+    // Un fotogramma dopo, quando la pagina nuova è tornata in cima.
+    const r = requestAnimationFrame(() => {
+      const el = anteprima.current?.querySelector<HTMLElement>("[data-stampa]");
+      if (el) atterra(arrivata.current, el.getBoundingClientRect(), el);
+    });
+    return () => cancelAnimationFrame(r);
+  }, []);
   const possibili = formatiPer(trova(foto));
   const formato = possibili.some((f) => f.id === voluto) ? voluto : possibili[possibili.length - 1].id;
   const p = prezzoStampa(formato, carta, cornice);
@@ -79,11 +90,11 @@ export function ConfigStampa() {
 
   return (
     <form
-      className="pagina grid gap-x-12 gap-y-8 pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(24rem,1fr)]"
+      className="pagina flex flex-col gap-x-12 lg:grid gap-y-5 pb-28 sm:pb-20 lg:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(24rem,1fr)]"
       onSubmit={(e) => { e.preventDefault(); aggiungi({ tipo: "stampa", foto, formato, carta, cornice }); setFatto(true); }}
     >
-      <div className="relative lg:sticky lg:top-4 lg:self-start">
-        <Parete vicino={vicino} codice={foto} formato={formato} cornice={cornice} carta={carta} className="aspect-square w-full lg:aspect-auto lg:h-[calc(100svh-13.5rem)]" />
+      <div ref={anteprima} className="sticky top-0 z-10 max-lg:-mx-[var(--lato)] max-lg:bg-luce max-lg:px-[var(--lato)] max-lg:pb-2 lg:top-4 lg:self-start [@media(max-height:500px)]:max-lg:static">
+        <Parete vicino={vicino} codice={foto} formato={formato} cornice={cornice} carta={carta} className="h-[42svh] min-h-64 w-full lg:h-[calc(100svh-13.5rem)]" />
         <div className="absolute inset-x-0 bottom-3 flex justify-center">
           <div className="flex gap-1 rounded-[7px] bg-white p-1 shadow-[0_0_0_1.5px_#8c9592]" role="group" aria-label="Come vedere la stampa">
             {[[true, "Da vicino"], [false, "Sulla parete"]].map(([v, n]) => (
